@@ -143,3 +143,5 @@ body[data-page="home"] .site-footer { border-top: 0; }
     to { opacity: 1; }
   }
 }
+
+.zh-title-phrase { display: inline-block; white-space: nowrap; }
