@@ -121,6 +121,26 @@ body[data-page="home"] .site-footer { border-top: 0; }
   .showcase-copy h2, .showcase-intro h2, .showcase-close h2 { font-size: clamp(37px, 8.5vw, 52px); }
   .showcase-intro, .showcase-chapter, .showcase-close, body[data-page="home"] .assist-section { padding-block: 49px; }
 }
+@media screen and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .showcase-chapter { min-height: clamp(1040px, 170svh, 1700px); grid-template-rows: minmax(0, 1fr); }
+  .showcase-chapter .showcase-copy {
+    align-self: start;
+    margin-top: clamp(30px, 8svh, 96px);
+  }
+  .showcase-chapter .showcase-visual {
+    position: sticky;
+    align-self: start;
+    top: clamp(76px, 11svh, 116px);
+  }
+  .showcase-chapter .showcase-device {
+    width: min(100%, 350px, max(148px, calc(48.9svh - 84px)));
+  }
+}
+
+@media screen and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .showcase-chapter { padding-bottom: 90px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-parallax] { transform: none !important; }
 }
