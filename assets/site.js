@@ -53,7 +53,7 @@
   function draw() {
     frame = 0;
     const height = window.innerHeight;
-    const travel = window.innerWidth <= 760 ? 25 : 65;
+    const travel = window.innerWidth <= 760 ? 38 : 105;
     const offsets = scenes.map(({ scene }) => {
       const bounds = scene.getBoundingClientRect();
       const progress = (height / 2 - (bounds.top + bounds.height / 2)) / ((height + bounds.height) / 2);
@@ -85,25 +85,82 @@
 (() => {
   'use strict';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const targets = [...document.querySelectorAll('[data-reveal]')];
-  if (!targets.length || !('IntersectionObserver' in window) || motion.matches) return;
+  const sections = [...document.querySelectorAll('[data-reveal]')];
+  if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
 
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.removeAttribute('data-reveal-pending');
+      entry.target.closest('[data-reveal]').removeAttribute('data-reveal-pending');
       observer.unobserve(entry.target);
     }
-  }, { rootMargin: '0px 0px -32px 0px' });
+  }, { rootMargin: '0px 0px -28px 0px' });
 
-  for (const target of targets) {
-    if (target.getBoundingClientRect().top < innerHeight) continue;
-    target.setAttribute('data-reveal-pending', '');
-    observer.observe(target);
+  for (const section of sections) {
+    section.setAttribute('data-reveal-pending', '');
+    observer.observe(section.querySelector('h1, h2'));
   }
   motion.addEventListener('change', () => {
     if (!motion.matches) return;
     observer.disconnect();
-    targets.forEach(target => target.removeAttribute('data-reveal-pending'));
+    sections.forEach(section => section.removeAttribute('data-reveal-pending'));
+  });
+})();
+
+(() => {
+  'use strict';
+  const link = document.querySelector('[data-spring-link]');
+  if (!link) return;
+  const target = document.querySelector(link.hash);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+
+  function cancel() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function finish() {
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    target.focus({ preventScroll: true });
+  }
+
+  window.addEventListener('wheel', cancel, { passive: true });
+  window.addEventListener('touchstart', cancel, { passive: true });
+  window.addEventListener('keydown', cancel);
+  window.addEventListener('popstate', cancel);
+  motion.addEventListener('change', () => {
+    if (!motion.matches || !frame) return;
+    cancel();
+    target.scrollIntoView({ behavior: 'instant' });
+    finish();
+  });
+
+  link.addEventListener('click', event => {
+    if (motion.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    cancel();
+    const start = window.scrollY;
+    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const destination = Math.max(0, start + target.getBoundingClientRect().top - inset);
+    const distance = destination - start;
+    const duration = Math.min(1250, 850 + Math.abs(distance) * .26);
+    const begin = performance.now();
+
+    function scroll(now) {
+      const progress = Math.min(1, (now - begin) / duration);
+      // A damped spring accelerates, overshoots slightly, then settles on the anchor.
+      const time = progress * 1.2;
+      const spring = 1 - Math.exp(-8 * time) * (Math.cos(7 * time) + 8 / 7 * Math.sin(7 * time));
+      window.scrollTo({ top: progress === 1 ? destination : start + distance * spring, behavior: 'instant' });
+      if (progress < 1) {
+        frame = requestAnimationFrame(scroll);
+      } else {
+        frame = 0;
+        finish();
+      }
+    }
+
+    frame = requestAnimationFrame(scroll);
   });
 })();

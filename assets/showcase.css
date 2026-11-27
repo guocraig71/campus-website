@@ -66,6 +66,11 @@ html[lang="zh-Hans"] .showcase-intro h2 { letter-spacing: -.055em; }
   max-width: 490px;
   margin-top: 24px;
 }
+.showcase-copy p + p, .showcase-intro p + p {
+  max-width: 490px;
+  color: var(--muted);
+}
+.showcase-close h2 + p { max-width: 520px; margin: 20px auto 0; color: var(--muted); }
 .showcase-copy .showcase-platform { font-size: 13px; color: var(--muted); margin-top: 17px; }
 .showcase-cta {
   display: inline-flex;
@@ -94,10 +99,10 @@ html[lang="zh-Hans"] .showcase-intro h2 { letter-spacing: -.055em; }
 .showcase-device { width: min(100%, 350px); }
 .showcase-device img { display: block; width: 100%; height: auto; }
 .showcase-hero .showcase-device { width: min(100%, 382px); }
-.showcase-visual figcaption { margin-top: 70px; color: var(--muted); }
+.showcase-visual figcaption { margin-top: 112px; color: var(--muted); }
 .showcase-intro { padding-block: 84px 68px; border-top: 1px solid var(--line); }
 .showcase-label { margin-bottom: 13px; color: var(--accent); font-weight: 630; font-size: 17px; }
-.showcase-chapter { padding-block: 76px; border-top: 1px solid var(--line); }
+.showcase-chapter { padding-block: clamp(96px, 10vw, 156px); border-top: 1px solid var(--line); }
 .showcase-chapter--reverse { grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); }
 .showcase-chapter--reverse .showcase-copy { grid-column: 2; grid-row: 1; }
 .showcase-chapter--reverse .showcase-visual { grid-column: 1; grid-row: 1; }
@@ -110,7 +115,7 @@ body[data-page="home"] .assist-section { padding-block: 62px; border-top: 1px so
   .showcase-hero { padding-block: 50px 40px; }
   .showcase-hero .showcase-device { width: min(86%, 310px); }
   .showcase-device { width: min(84%, 300px); }
-  .showcase-visual figcaption { margin-top: 33px; }
+  .showcase-visual figcaption { margin-top: 47px; }
   .showcase-chapter--reverse .showcase-copy, .showcase-chapter--reverse .showcase-visual { grid-column: auto; grid-row: auto; }
   .showcase-copy h1 { font-size: clamp(43px, 10.5vw, 65px); }
   .showcase-copy h2, .showcase-intro h2, .showcase-close h2 { font-size: clamp(37px, 8.5vw, 52px); }
@@ -120,12 +125,19 @@ body[data-page="home"] .assist-section { padding-block: 62px; border-top: 1px so
   [data-parallax] { transform: none !important; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal]:not([data-reveal-pending]) {
-    transition: opacity .55s ease-out, transform .55s cubic-bezier(.2, .65, .3, 1);
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal] :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
+    transition: opacity .48s ease-out, transform .48s cubic-bezier(.2, .65, .3, 1);
   }
-  [data-reveal-pending]:not(:focus-within) {
+  [data-reveal] :is(p, .assist-copy, .showcase-cta, .showcase-visual) {
+    transition-delay: .27s;
+  }
+  [data-reveal] .assist-copy p { transition: none; }
+  [data-reveal] :is(.showcase-cta, .showcase-visual) { transition-delay: .38s; }
+  [data-reveal][data-reveal-pending]:not(:focus-within) :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(17px);
+    transition: none;
   }
+  [data-reveal][data-reveal-pending] .assist-copy p { opacity: 1; transform: none; }
 }
