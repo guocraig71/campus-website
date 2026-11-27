@@ -130,15 +130,15 @@ body[data-page="home"] .assist-section { padding-block: 62px; border-top: 1px so
   }
   [data-reveal-pending] .assist-copy p { opacity: 1; }
   [data-reveal-active] :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
-    animation: showcase-enter .52s cubic-bezier(.2, .65, .3, 1) both;
+    animation: showcase-fade .68s ease-in-out both;
   }
-  [data-reveal-active] :is(p, .assist-copy) { animation-delay: .56s; }
-  [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .66s; }
+  [data-reveal-active] :is(p, .assist-copy) { animation-delay: .12s; }
+  [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .18s; }
   [data-reveal-active] .assist-copy p { animation: none; }
   [data-reveal-active] :focus-visible,
   [data-reveal-active] :has(> :focus-visible) { animation: none; }
-  @keyframes showcase-enter {
-    from { opacity: 0; translate: 0 25px; }
-    to { opacity: 1; translate: 0 0; }
+  @keyframes showcase-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }

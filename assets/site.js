@@ -57,10 +57,13 @@
     const offsets = scenes.map(({ scene }) => {
       const bounds = scene.getBoundingClientRect();
       const progress = (height / 2 - (bounds.top + bounds.height / 2)) / ((height + bounds.height) / 2);
-      return Math.round(Math.max(-1, Math.min(1, progress)) * travel);
+      return Math.max(-1, Math.min(1, progress)) * travel;
     });
-    scenes.forEach(({ screen }, index) => {
-      screen.style.transform = motion.matches ? '' : `translate3d(0, ${offsets[index]}px, 0)`;
+    scenes.forEach((scene, index) => {
+      const transform = motion.matches ? '' : `translate3d(0, ${offsets[index].toFixed(2)}px, 0)`;
+      if (scene.transform === transform) return;
+      scene.screen.style.transform = transform;
+      scene.transform = transform;
     });
   }
 
