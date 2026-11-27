@@ -88,22 +88,58 @@
   const sections = [...document.querySelectorAll('[data-reveal]')];
   if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
 
+  function reset(section) {
+    section.removeAttribute('data-reveal-active');
+    section.setAttribute('data-reveal-pending', '');
+  }
+
+  function reveal(section) {
+    section.removeAttribute('data-reveal-pending');
+    section.setAttribute('data-reveal-active', '');
+  }
+
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.closest('[data-reveal]').removeAttribute('data-reveal-pending');
-      observer.unobserve(entry.target);
+      const section = entry.target.closest('[data-reveal]');
+      if (section.hasAttribute('data-reveal-hold') || !section.hasAttribute('data-reveal-pending')) continue;
+      reveal(section);
     }
-  }, { rootMargin: '0px 0px -28px 0px' });
+  }, { rootMargin: '0px 0px -18% 0px' });
+
+  const resetObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) reset(entry.target);
+    }
+  });
 
   for (const section of sections) {
-    section.setAttribute('data-reveal-pending', '');
-    observer.observe(section.querySelector('h1, h2'));
+    const heading = section.querySelector('h1, h2');
+    const detail = section.querySelector('.assist-copy, h1 + p, h2 + p');
+    reset(section);
+    observer.observe(heading);
+    if (detail) observer.observe(detail);
+    resetObserver.observe(section);
+    section.addEventListener('campus:reveal', event => {
+      if (motion.matches) return;
+      if (event.detail) {
+        reveal(section);
+      } else {
+        for (const element of [heading, detail].filter(Boolean)) {
+          observer.unobserve(element);
+          observer.observe(element);
+        }
+      }
+    });
   }
   motion.addEventListener('change', () => {
     if (!motion.matches) return;
     observer.disconnect();
-    sections.forEach(section => section.removeAttribute('data-reveal-pending'));
+    resetObserver.disconnect();
+    for (const section of sections) {
+      section.removeAttribute('data-reveal-pending');
+      section.removeAttribute('data-reveal-active');
+    }
   });
 })();
 
@@ -118,11 +154,19 @@
   function cancel() {
     cancelAnimationFrame(frame);
     frame = 0;
+    releaseReveal(false);
+  }
+
+  function releaseReveal(landed) {
+    if (!target.hasAttribute('data-reveal-hold')) return;
+    target.removeAttribute('data-reveal-hold');
+    target.dispatchEvent(new CustomEvent('campus:reveal', { detail: landed }));
   }
 
   function finish() {
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     target.focus({ preventScroll: true });
+    releaseReveal(true);
   }
 
   window.addEventListener('wheel', cancel, { passive: true });
@@ -140,6 +184,11 @@
     if (motion.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     cancel();
+    if ('IntersectionObserver' in window) {
+      target.setAttribute('data-reveal-hold', '');
+      target.removeAttribute('data-reveal-active');
+      target.setAttribute('data-reveal-pending', '');
+    }
     const start = window.scrollY;
     const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const destination = Math.max(0, start + target.getBoundingClientRect().top - inset);
