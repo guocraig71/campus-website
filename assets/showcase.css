@@ -100,14 +100,15 @@ html[lang="zh-Hans"] .showcase-intro h2 { letter-spacing: -.055em; }
 .showcase-device img { display: block; width: 100%; height: auto; }
 .showcase-hero .showcase-device { width: min(100%, 382px); }
 .showcase-visual figcaption { margin-top: 18px; color: var(--muted); }
-.showcase-intro { padding-block: 84px 68px; border-top: 1px solid var(--line); }
+.showcase-intro { padding-block: 84px 68px; }
 .showcase-label { margin-bottom: 13px; color: var(--accent); font-weight: 630; font-size: 17px; }
-.showcase-chapter { padding-block: clamp(96px, 10vw, 156px); border-top: 1px solid var(--line); }
+.showcase-chapter { padding-block: clamp(96px, 10vw, 156px); }
 .showcase-chapter--reverse { grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); }
 .showcase-chapter--reverse .showcase-copy { grid-column: 2; grid-row: 1; }
 .showcase-chapter--reverse .showcase-visual { grid-column: 1; grid-row: 1; }
-body[data-page="home"] .assist-section { padding-block: 62px; border-top: 1px solid var(--line); border-bottom: 0; }
-.showcase-close { text-align: center; border-top: 1px solid var(--line); padding-block: 90px; }
+body[data-page="home"] .assist-section { padding-block: 62px; border-bottom: 0; }
+body[data-page="home"] .site-footer { border-top: 0; }
+.showcase-close { text-align: center; padding-block: 90px; }
 
 @media (max-width: 760px) {
   body[data-page="home"] .wrap { width: calc(100% - 36px); }
