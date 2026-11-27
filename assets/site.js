@@ -40,3 +40,44 @@
   }));
   applyLanguage(initial);
 })();
+
+(() => {
+  'use strict';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = [...document.querySelectorAll('[data-scene]')].map(scene => ({
+    scene, screen: scene.querySelector('[data-parallax]')
+  })).filter(({ screen }) => screen);
+  if (!scenes.length) return;
+  let frame = 0;
+
+  function draw() {
+    frame = 0;
+    const height = window.innerHeight;
+    const travel = window.innerWidth <= 760 ? 25 : 65;
+    const offsets = scenes.map(({ scene }) => {
+      const bounds = scene.getBoundingClientRect();
+      const progress = (height / 2 - (bounds.top + bounds.height / 2)) / ((height + bounds.height) / 2);
+      return Math.round(Math.max(-1, Math.min(1, progress)) * travel);
+    });
+    scenes.forEach(({ screen }, index) => {
+      screen.style.transform = motion.matches ? '' : `translate3d(0, ${offsets[index]}px, 0)`;
+    });
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function configure() {
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    if (!motion.matches) {
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+    }
+    schedule();
+  }
+
+  motion.addEventListener('change', configure);
+  configure();
+})();
