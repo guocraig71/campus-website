@@ -56,14 +56,13 @@
     const height = window.innerHeight;
     const compact = window.innerWidth <= 760;
     const offsets = scenes.map(({ scene, isChapter }) => {
-      if (!compact && isChapter) return null;
-      const travel = compact ? 76 : 145;
+      const travel = compact ? 76 : (isChapter ? 225 : 145);
       const bounds = scene.getBoundingClientRect();
       const progress = (height / 2 - (bounds.top + bounds.height / 2)) / ((height + bounds.height) / 2);
       return Math.max(-1, Math.min(1, progress)) * travel;
     });
     scenes.forEach((scene, index) => {
-      const transform = motion.matches || offsets[index] === null ? '' : `translate3d(0, ${offsets[index].toFixed(2)}px, 0)`;
+      const transform = motion.matches ? '' : `translate3d(0, ${offsets[index].toFixed(2)}px, 0)`;
       if (scene.transform === transform) return;
       scene.screen.style.transform = transform;
       scene.transform = transform;
