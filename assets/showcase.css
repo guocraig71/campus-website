@@ -142,7 +142,7 @@ body[data-page="home"] .site-footer { border-top: 0; }
   }
   [data-reveal-pending] .assist-copy p { opacity: 1; }
   [data-reveal-active] :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
-    animation: showcase-fade .68s ease-in-out both;
+    animation: showcase-fade .68s ease-in-out backwards;
   }
   [data-reveal-active] :is(p, .assist-copy) { animation-delay: .12s; }
   [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .18s; }

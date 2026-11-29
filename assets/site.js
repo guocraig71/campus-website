@@ -44,45 +44,86 @@
 (() => {
   'use strict';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 760px)');
   const scenes = [...document.querySelectorAll('[data-scene]')].map(scene => ({
     scene, screen: scene.querySelector('[data-parallax]'),
     isChapter: scene.classList.contains('showcase-chapter')
   })).filter(({ screen }) => screen);
   if (!scenes.length) return;
+
+  const nativeTimeline = typeof ViewTimeline === 'function';
   let frame = 0;
+  let viewportHeight = 0;
+  let needsMeasure = true;
+
+  function travel(scene) {
+    return compact.matches ? 76 : (scene.isChapter ? 225 : 145);
+  }
 
   function draw() {
     frame = 0;
-    const height = window.innerHeight;
-    const compact = window.innerWidth <= 760;
-    const offsets = scenes.map(({ scene, isChapter }) => {
-      const travel = compact ? 76 : (isChapter ? 225 : 145);
-      const bounds = scene.getBoundingClientRect();
-      const progress = (height / 2 - (bounds.top + bounds.height / 2)) / ((height + bounds.height) / 2);
-      return Math.max(-1, Math.min(1, progress)) * travel;
-    });
-    scenes.forEach((scene, index) => {
-      const transform = motion.matches ? '' : `translate3d(0, ${offsets[index].toFixed(2)}px, 0)`;
-      if (scene.transform === transform) return;
-      scene.screen.style.transform = transform;
-      scene.transform = transform;
-    });
+    const y = window.scrollY;
+    if (needsMeasure) {
+      viewportHeight = window.innerHeight;
+      for (const item of scenes) {
+        const bounds = item.scene.getBoundingClientRect();
+        item.center = y + bounds.top + bounds.height / 2;
+        item.range = (viewportHeight + bounds.height) / 2;
+      }
+      needsMeasure = false;
+    }
+    for (const item of scenes) {
+      const progress = (y + viewportHeight / 2 - item.center) / item.range;
+      const offset = Math.max(-1, Math.min(1, progress)) * travel(item);
+      const transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+      if (item.transform === transform) continue;
+      item.screen.style.transform = transform;
+      item.transform = transform;
+    }
   }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
-  function configure() {
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
-    if (!motion.matches) {
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
-    }
+  function invalidate() {
+    needsMeasure = true;
     schedule();
   }
 
+  const layout = typeof ResizeObserver === 'function' ? new ResizeObserver(invalidate) : null;
+
+  function configure() {
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', invalidate);
+    layout?.disconnect();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const item of scenes) {
+      item.motion?.cancel();
+      item.screen.style.transform = '';
+      item.transform = '';
+    }
+    if (motion.matches) return;
+
+    if (nativeTimeline) {
+      for (const item of scenes) {
+        const offset = travel(item);
+        item.motion = item.screen.animate(
+          [{ transform: `translate3d(0, -${offset}px, 0)` }, { transform: `translate3d(0, ${offset}px, 0)` }],
+          { timeline: new ViewTimeline({ subject: item.scene, inset: '0px' }), fill: 'both' }
+        );
+      }
+    } else {
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', invalidate, { passive: true });
+      for (const item of scenes) layout?.observe(item.scene);
+      layout?.observe(document.body);
+      invalidate();
+    }
+  }
+
+  compact.addEventListener('change', configure);
   motion.addEventListener('change', configure);
   configure();
 })();
@@ -93,14 +134,13 @@
   const sections = [...document.querySelectorAll('[data-reveal]')];
   if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
 
-  function reset(section) {
-    section.removeAttribute('data-reveal-active');
-    section.setAttribute('data-reveal-pending', '');
-  }
-
   function reveal(section) {
+    if (!section.hasAttribute('data-reveal-pending')) return;
     section.removeAttribute('data-reveal-pending');
     section.setAttribute('data-reveal-active', '');
+    for (const element of section.querySelectorAll('h1, h2, .assist-copy, h1 + p, h2 + p')) {
+      observer.unobserve(element);
+    }
   }
 
   const observer = new IntersectionObserver(entries => {
@@ -112,19 +152,12 @@
     }
   }, { rootMargin: '0px 0px -18% 0px' });
 
-  const resetObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) reset(entry.target);
-    }
-  });
-
   for (const section of sections) {
     const heading = section.querySelector('h1, h2');
     const detail = section.querySelector('.assist-copy, h1 + p, h2 + p');
-    reset(section);
+    section.setAttribute('data-reveal-pending', '');
     observer.observe(heading);
     if (detail) observer.observe(detail);
-    resetObserver.observe(section);
     section.addEventListener('campus:reveal', event => {
       if (motion.matches) return;
       if (event.detail) {
@@ -140,7 +173,6 @@
   motion.addEventListener('change', () => {
     if (!motion.matches) return;
     observer.disconnect();
-    resetObserver.disconnect();
     for (const section of sections) {
       section.removeAttribute('data-reveal-pending');
       section.removeAttribute('data-reveal-active');
@@ -189,10 +221,8 @@
     if (motion.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     cancel();
-    if ('IntersectionObserver' in window) {
+    if (target.hasAttribute('data-reveal-pending')) {
       target.setAttribute('data-reveal-hold', '');
-      target.removeAttribute('data-reveal-active');
-      target.setAttribute('data-reveal-pending', '');
     }
     const start = window.scrollY;
     const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
