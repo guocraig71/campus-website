@@ -48,35 +48,4 @@
     features.scrollIntoView({ behavior: 'instant' });
     features.focus({ preventScroll: true });
   }
-
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sections = document.querySelectorAll('[data-reveal]');
-  if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
-
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      entry.target.setAttribute('data-reveal-running', '');
-      entry.target.removeAttribute('data-reveal-pending');
-    }
-  }, { rootMargin: '0px 0px -36px 0px' });
-
-  for (const section of sections) {
-    const content = section.querySelector('.showcase-copy') || section;
-    content.setAttribute('data-reveal-pending', '');
-    content.addEventListener('animationend', () => {
-      content.removeAttribute('data-reveal-running');
-    }, { once: true });
-    observer.observe(content);
-  }
-
-  motion.addEventListener('change', () => {
-    if (!motion.matches) return;
-    observer.disconnect();
-    document.querySelectorAll('[data-reveal-pending], [data-reveal-running]').forEach(element => {
-      element.removeAttribute('data-reveal-pending');
-      element.removeAttribute('data-reveal-running');
-    });
-  });
 })();
