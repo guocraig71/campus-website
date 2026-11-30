@@ -56,23 +56,27 @@
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.removeAttribute('data-reveal-pending');
       observer.unobserve(entry.target);
+      entry.target.setAttribute('data-reveal-running', '');
+      entry.target.removeAttribute('data-reveal-pending');
     }
   }, { rootMargin: '0px 0px -36px 0px' });
 
   for (const section of sections) {
     const content = section.querySelector('.showcase-copy') || section;
-    if (content.getBoundingClientRect().top < innerHeight) continue;
     content.setAttribute('data-reveal-pending', '');
+    content.addEventListener('animationend', () => {
+      content.removeAttribute('data-reveal-running');
+    }, { once: true });
     observer.observe(content);
   }
 
   motion.addEventListener('change', () => {
     if (!motion.matches) return;
     observer.disconnect();
-    document.querySelectorAll('[data-reveal-pending]').forEach(element => {
+    document.querySelectorAll('[data-reveal-pending], [data-reveal-running]').forEach(element => {
       element.removeAttribute('data-reveal-pending');
+      element.removeAttribute('data-reveal-running');
     });
   });
 })();
