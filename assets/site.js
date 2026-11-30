@@ -44,93 +44,6 @@
 (() => {
   'use strict';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 760px)');
-  const scenes = [...document.querySelectorAll('[data-scene]')].map(scene => ({
-    scene, screen: scene.querySelector('[data-parallax]'),
-    isChapter: scene.classList.contains('showcase-chapter')
-  })).filter(({ screen }) => screen);
-  if (!scenes.length) return;
-
-  const nativeTimeline = typeof ViewTimeline === 'function';
-  let frame = 0;
-  let viewportHeight = 0;
-  let needsMeasure = true;
-
-  function travel(scene) {
-    return compact.matches ? 76 : (scene.isChapter ? 225 : 145);
-  }
-
-  function draw() {
-    frame = 0;
-    const y = window.scrollY;
-    if (needsMeasure) {
-      viewportHeight = window.innerHeight;
-      for (const item of scenes) {
-        const bounds = item.scene.getBoundingClientRect();
-        item.center = y + bounds.top + bounds.height / 2;
-        item.range = (viewportHeight + bounds.height) / 2;
-      }
-      needsMeasure = false;
-    }
-    for (const item of scenes) {
-      const progress = (y + viewportHeight / 2 - item.center) / item.range;
-      const offset = Math.max(-1, Math.min(1, progress)) * travel(item);
-      const transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
-      if (item.transform === transform) continue;
-      item.screen.style.transform = transform;
-      item.transform = transform;
-    }
-  }
-
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
-  }
-
-  function invalidate() {
-    needsMeasure = true;
-    schedule();
-  }
-
-  const layout = typeof ResizeObserver === 'function' ? new ResizeObserver(invalidate) : null;
-
-  function configure() {
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', invalidate);
-    layout?.disconnect();
-    cancelAnimationFrame(frame);
-    frame = 0;
-    for (const item of scenes) {
-      item.motion?.cancel();
-      item.screen.style.transform = '';
-      item.transform = '';
-    }
-    if (motion.matches) return;
-
-    if (nativeTimeline) {
-      for (const item of scenes) {
-        const offset = travel(item);
-        item.motion = item.screen.animate(
-          [{ transform: `translate3d(0, -${offset}px, 0)` }, { transform: `translate3d(0, ${offset}px, 0)` }],
-          { timeline: new ViewTimeline({ subject: item.scene, inset: '0px' }), fill: 'both' }
-        );
-      }
-    } else {
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', invalidate, { passive: true });
-      for (const item of scenes) layout?.observe(item.scene);
-      layout?.observe(document.body);
-      invalidate();
-    }
-  }
-
-  compact.addEventListener('change', configure);
-  motion.addEventListener('change', configure);
-  configure();
-})();
-
-(() => {
-  'use strict';
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const sections = [...document.querySelectorAll('[data-reveal]')];
   if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
 
@@ -185,6 +98,7 @@
   const link = document.querySelector('[data-spring-link]');
   if (!link) return;
   const target = document.querySelector(link.hash);
+  const touchInput = matchMedia('(pointer: coarse)');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
 
@@ -218,7 +132,7 @@
   });
 
   link.addEventListener('click', event => {
-    if (motion.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (motion.matches || touchInput.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     cancel();
     if (target.hasAttribute('data-reveal-pending')) {
@@ -228,15 +142,20 @@
     const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const destination = Math.max(0, start + target.getBoundingClientRect().top - inset);
     const distance = destination - start;
-    const duration = Math.min(1250, 850 + Math.abs(distance) * .26);
+    const duration = Math.min(1000, 650 + Math.abs(distance) * .22);
     const begin = performance.now();
+    let lastPosition = Math.round(start);
 
     function scroll(now) {
       const progress = Math.min(1, (now - begin) / duration);
       // A damped spring accelerates, overshoots slightly, then settles on the anchor.
       const time = progress * 1.2;
       const spring = 1 - Math.exp(-8 * time) * (Math.cos(7 * time) + 8 / 7 * Math.sin(7 * time));
-      window.scrollTo({ top: progress === 1 ? destination : start + distance * spring, behavior: 'instant' });
+      const position = Math.round(progress === 1 ? destination : start + distance * spring);
+      if (position !== lastPosition) {
+        window.scrollTo({ top: position, behavior: 'instant' });
+        lastPosition = position;
+      }
       if (progress < 1) {
         frame = requestAnimationFrame(scroll);
       } else {
