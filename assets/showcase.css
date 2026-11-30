@@ -128,22 +128,10 @@ body[data-page="home"] .site-footer { border-top: 0; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal-pending]:not(:has(:focus-visible)) :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
-    opacity: 0;
+  :is([data-reveal]:not(.showcase-chapter), .showcase-chapter .showcase-copy):not([data-reveal-pending]) {
+    transition: opacity .25s ease-out;
   }
-  [data-reveal-pending] .assist-copy p { opacity: 1; }
-  [data-reveal-active] :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
-    animation: showcase-fade .5s cubic-bezier(.24, .5, .35, 1) backwards;
-  }
-  [data-reveal-active] :is(p, .assist-copy) { animation-delay: .08s; }
-  [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .12s; }
-  [data-reveal-active] .assist-copy p { animation: none; }
-  [data-reveal-active] :focus-visible,
-  [data-reveal-active] :has(> :focus-visible) { animation: none; }
-  @keyframes showcase-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+  [data-reveal-pending]:not(:focus-within) { opacity: 0; }
 }
 
 .zh-title-phrase { display: inline-block; white-space: nowrap; }

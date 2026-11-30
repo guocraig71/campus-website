@@ -1,16 +1,29 @@
 <!doctype html>
 <html lang="zh-Hans">
-<head><meta name="theme-color" content="#000"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="Campus 汇集日程、待办、旅行行程和日常开支。Discover Campus, an iPhone app for schedules, tasks, trips and everyday expenses."><title>日程、待办和开支 · Campus</title><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/showcase.css?v=fade-only"><script src="assets/site.js?v=native-animation" defer></script></head>
+<head><meta name="theme-color" content="#000"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="Campus 汇集日程、待办、旅行行程和日常开支。Discover Campus, an iPhone app for schedules, tasks, trips and everyday expenses."><title>日程、待办和开支 · Campus</title><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/showcase.css?v=home-start"><script src="assets/site.js?v=home-start" defer></script>
+<script>
+  (() => {
+    history.scrollRestoration = 'manual';
+    const url = new URL(location.href);
+    if (url.searchParams.get('section') === 'features') {
+      document.documentElement.dataset.openFeatures = '';
+      url.searchParams.delete('section');
+    }
+    url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  })();
+</script>
+</head>
 <body data-page="home" data-title-zh="日程、待办和开支 · Campus" data-title-en="Plans, tasks and expenses · Campus">
 <a class="skip-link" href="#main"><span class="i18n" lang="zh-Hans">跳到正文</span><span class="i18n" lang="en">Skip to content</span></a>
-<header class="site-header"><nav class="nav wrap" aria-label="主导航 / Main navigation" data-label-zh="主导航" data-label-en="Main navigation"><a class="brand" href="./" aria-label="Campus 首页 / home" data-label-zh="Campus 首页" data-label-en="Campus home"><img src="assets/app-icon.png" width="32" height="32" alt=""><span>Campus</span></a><div class="nav-links"><a href="./#features"><span class="i18n" lang="zh-Hans">功能</span><span class="i18n" lang="en">Features</span></a><a href="support/" ><span class="i18n" lang="zh-Hans">支持</span><span class="i18n" lang="en">Support</span></a><a href="privacy/" ><span class="i18n" lang="zh-Hans">隐私</span><span class="i18n" lang="en">Privacy</span></a></div><div class="language-controls" aria-label="语言 / Language" data-label-zh="语言" data-label-en="Language"><a href="?lang=zh" data-set-language="zh" lang="zh-Hans" aria-label="中文">中</a><span aria-hidden="true">/</span><a href="?lang=en" data-set-language="en" lang="en" aria-label="English">EN</a></div></nav></header>
+<header class="site-header"><nav class="nav wrap" aria-label="主导航 / Main navigation" data-label-zh="主导航" data-label-en="Main navigation"><a class="brand" href="./" aria-label="Campus 首页 / home" data-label-zh="Campus 首页" data-label-en="Campus home"><img src="assets/app-icon.png" width="32" height="32" alt=""><span>Campus</span></a><div class="nav-links"><a href="#features"><span class="i18n" lang="zh-Hans">功能</span><span class="i18n" lang="en">Features</span></a><a href="support/" ><span class="i18n" lang="zh-Hans">支持</span><span class="i18n" lang="en">Support</span></a><a href="privacy/" ><span class="i18n" lang="zh-Hans">隐私</span><span class="i18n" lang="en">Privacy</span></a></div><div class="language-controls" aria-label="语言 / Language" data-label-zh="语言" data-label-en="Language"><a href="?lang=zh" data-set-language="zh" lang="zh-Hans" aria-label="中文">中</a><span aria-hidden="true">/</span><a href="?lang=en" data-set-language="en" lang="en" aria-label="English">EN</a></div></nav></header>
 <main id="main">
-<section class="showcase-hero wrap" data-reveal>
+<section class="showcase-hero wrap">
   <div class="showcase-copy">
     <div class="showcase-signature"><img src="assets/app-icon.png" width="58" height="58" alt=""><span>Campus</span></div>
     <h1><span class="i18n" lang="zh-Hans"><span class="zh-title-phrase">日程、</span><span class="zh-title-phrase">待办、</span><span class="zh-title-phrase">开支，</span><br><span class="zh-title-phrase">打开</span> <span class="zh-title-phrase">Campus</span> <span class="zh-title-phrase">就能看。</span></span><span class="i18n" lang="en">Plans, tasks, expenses.<br>All in Campus.</span></h1>
     <p><span class="i18n" lang="zh-Hans">查看今天的安排，记下接下来的旅程，掌握本月生活费。</span><span class="i18n" lang="en">See what’s on today, keep upcoming trips in view, and track your monthly allowance.</span></p>
-    <a class="showcase-cta" data-spring-link href="#features"><span class="i18n" lang="zh-Hans">探索功能</span><span class="i18n" lang="en">Explore features</span> <span aria-hidden="true">↓</span></a>
+    <a class="showcase-cta" data-features-link href="#features"><span class="i18n" lang="zh-Hans">探索功能</span><span class="i18n" lang="en">Explore features</span> <span aria-hidden="true">↓</span></a>
     <p class="showcase-platform"><span class="i18n" lang="zh-Hans">默认壁纸「岩塔晨光」 · iOS 26 或更新版本</span><span class="i18n" lang="en">Vajolet Morning default wallpaper · iOS 26 or later</span></p>
   </div>
   <figure class="showcase-visual">

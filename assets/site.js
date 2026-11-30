@@ -43,127 +43,36 @@
 
 (() => {
   'use strict';
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sections = [...document.querySelectorAll('[data-reveal]')];
-  if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
-
-  function reveal(section) {
-    if (!section.hasAttribute('data-reveal-pending')) return;
-    section.removeAttribute('data-reveal-pending');
-    section.setAttribute('data-reveal-active', '');
-    for (const element of section.querySelectorAll('h1, h2, .assist-copy, h1 + p, h2 + p')) {
-      observer.unobserve(element);
-    }
+  if (document.documentElement.hasAttribute('data-open-features')) {
+    const features = document.getElementById('features');
+    features.scrollIntoView({ behavior: 'instant' });
+    features.focus({ preventScroll: true });
   }
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const sections = document.querySelectorAll('[data-reveal]');
+  if (!sections.length || !('IntersectionObserver' in window) || motion.matches) return;
 
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const section = entry.target.closest('[data-reveal]');
-      if (section.hasAttribute('data-reveal-hold') || !section.hasAttribute('data-reveal-pending')) continue;
-      reveal(section);
+      entry.target.removeAttribute('data-reveal-pending');
+      observer.unobserve(entry.target);
     }
-  }, { rootMargin: '0px 0px -18% 0px' });
+  }, { rootMargin: '0px 0px -36px 0px' });
 
   for (const section of sections) {
-    const heading = section.querySelector('h1, h2');
-    const detail = section.querySelector('.assist-copy, h1 + p, h2 + p');
-    section.setAttribute('data-reveal-pending', '');
-    observer.observe(heading);
-    if (detail) observer.observe(detail);
-    section.addEventListener('campus:reveal', event => {
-      if (motion.matches) return;
-      if (event.detail) {
-        reveal(section);
-      } else {
-        for (const element of [heading, detail].filter(Boolean)) {
-          observer.unobserve(element);
-          observer.observe(element);
-        }
-      }
-    });
+    const content = section.querySelector('.showcase-copy') || section;
+    if (content.getBoundingClientRect().top < innerHeight) continue;
+    content.setAttribute('data-reveal-pending', '');
+    observer.observe(content);
   }
+
   motion.addEventListener('change', () => {
     if (!motion.matches) return;
     observer.disconnect();
-    for (const section of sections) {
-      section.removeAttribute('data-reveal-pending');
-      section.removeAttribute('data-reveal-active');
-    }
-  });
-})();
-
-(() => {
-  'use strict';
-  const link = document.querySelector('[data-spring-link]');
-  if (!link) return;
-  const target = document.querySelector(link.hash);
-  const touchInput = matchMedia('(pointer: coarse)');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0;
-
-  function cancel() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    releaseReveal(false);
-  }
-
-  function releaseReveal(landed) {
-    if (!target.hasAttribute('data-reveal-hold')) return;
-    target.removeAttribute('data-reveal-hold');
-    target.dispatchEvent(new CustomEvent('campus:reveal', { detail: landed }));
-  }
-
-  function finish() {
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    target.focus({ preventScroll: true });
-    releaseReveal(true);
-  }
-
-  window.addEventListener('wheel', cancel, { passive: true });
-  window.addEventListener('touchstart', cancel, { passive: true });
-  window.addEventListener('keydown', cancel);
-  window.addEventListener('popstate', cancel);
-  motion.addEventListener('change', () => {
-    if (!motion.matches || !frame) return;
-    cancel();
-    target.scrollIntoView({ behavior: 'instant' });
-    finish();
-  });
-
-  link.addEventListener('click', event => {
-    if (motion.matches || touchInput.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    cancel();
-    if (target.hasAttribute('data-reveal-pending')) {
-      target.setAttribute('data-reveal-hold', '');
-    }
-    const start = window.scrollY;
-    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const destination = Math.max(0, start + target.getBoundingClientRect().top - inset);
-    const distance = destination - start;
-    const duration = Math.min(1000, 650 + Math.abs(distance) * .22);
-    const begin = performance.now();
-    let lastPosition = Math.round(start);
-
-    function scroll(now) {
-      const progress = Math.min(1, (now - begin) / duration);
-      // A damped spring accelerates, overshoots slightly, then settles on the anchor.
-      const time = progress * 1.2;
-      const spring = 1 - Math.exp(-8 * time) * (Math.cos(7 * time) + 8 / 7 * Math.sin(7 * time));
-      const position = Math.round(progress === 1 ? destination : start + distance * spring);
-      if (position !== lastPosition) {
-        window.scrollTo({ top: position, behavior: 'instant' });
-        lastPosition = position;
-      }
-      if (progress < 1) {
-        frame = requestAnimationFrame(scroll);
-      } else {
-        frame = 0;
-        finish();
-      }
-    }
-
-    frame = requestAnimationFrame(scroll);
+    document.querySelectorAll('[data-reveal-pending]').forEach(element => {
+      element.removeAttribute('data-reveal-pending');
+    });
   });
 })();
