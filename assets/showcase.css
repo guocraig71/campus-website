@@ -122,18 +122,9 @@ body[data-page="home"] .site-footer { border-top: 0; }
   .showcase-intro, .showcase-chapter, .showcase-close, body[data-page="home"] .assist-section { padding-block: 49px; }
 }
 @media screen and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  .showcase-chapter { min-height: 112svh; }
   .showcase-chapter .showcase-device {
     width: min(100%, 350px, max(148px, calc(48.9svh - 84px)));
   }
-}
-
-@media screen and (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .showcase-chapter { padding-bottom: 90px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-parallax] { transform: none !important; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -152,33 +143,6 @@ body[data-page="home"] .site-footer { border-top: 0; }
   @keyframes showcase-fade {
     from { opacity: 0; }
     to { opacity: 1; }
-  }
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (view-timeline-name: --showcase) and (animation-timeline: --showcase) {
-    [data-scene] {
-      --parallax-travel: 145px;
-      view-timeline-name: --showcase;
-      view-timeline-inset: 0px;
-    }
-    .showcase-chapter { --parallax-travel: 225px; }
-    @media (max-width: 760px) {
-      [data-scene] { --parallax-travel: 76px; }
-    }
-    [data-parallax] {
-      animation: showcase-drift auto linear both;
-      animation-timeline: --showcase;
-    }
-    [data-reveal-active] [data-parallax] {
-      animation: showcase-drift auto linear both,
-        showcase-fade .5s cubic-bezier(.24, .5, .35, 1) .12s backwards;
-      animation-timeline: --showcase, auto;
-    }
-    @keyframes showcase-drift {
-      from { transform: translate3d(0, calc(-1 * var(--parallax-travel)), 0); }
-      to { transform: translate3d(0, var(--parallax-travel), 0); }
-    }
   }
 }
 
