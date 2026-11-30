@@ -142,10 +142,10 @@ body[data-page="home"] .site-footer { border-top: 0; }
   }
   [data-reveal-pending] .assist-copy p { opacity: 1; }
   [data-reveal-active] :is(h1, h2, p, .assist-copy, .showcase-cta, .showcase-visual) {
-    animation: showcase-fade .68s ease-in-out backwards;
+    animation: showcase-fade .5s cubic-bezier(.24, .5, .35, 1) backwards;
   }
-  [data-reveal-active] :is(p, .assist-copy) { animation-delay: .12s; }
-  [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .18s; }
+  [data-reveal-active] :is(p, .assist-copy) { animation-delay: .08s; }
+  [data-reveal-active] :is(.showcase-cta, .showcase-visual) { animation-delay: .12s; }
   [data-reveal-active] .assist-copy p { animation: none; }
   [data-reveal-active] :focus-visible,
   [data-reveal-active] :has(> :focus-visible) { animation: none; }
